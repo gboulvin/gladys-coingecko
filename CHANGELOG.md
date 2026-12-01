@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-01
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
@@ -28,5 +30,6 @@ the notes of the version's GitHub Release.
 
 - The template demo devices (weather station, plug, light, switch, motion sensor, camera) and the Open-Meteo example.
 
-[Unreleased]: https://github.com/gboulvin/gladys-coingecko/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/gboulvin/gladys-coingecko/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/gboulvin/gladys-coingecko/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/gboulvin/gladys-coingecko/releases/tag/v1.1.0
