@@ -2,92 +2,110 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { DEVICE_BLUEPRINTS } from '../src/devices/index.js';
-import { MOTION_DETECTED_TRIGGER, motionSensor } from '../src/devices/motionSensor.js';
+import { buildDiscoveredDevices, createPoller } from '../src/devices/index.js';
+import { PRICE_ALERT_TRIGGER } from '../src/devices/coin.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
 import { normalizeConfig } from '../src/config.js';
+import { mockCoinGecko } from './helpers.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
 );
-const config = normalizeConfig();
-
-const declarationOf = (list, key) => manifest[list].find((entry) => entry.key === key);
+const config = normalizeConfig({ alert_threshold: 10 });
+const declaration = (list, key) => manifest[list].find((entry) => entry.key === key);
 const keysOf = (list) => (list ?? []).map((entry) => entry.key);
-const deviceIdOf = (gladys, key) =>
-  DEVICE_BLUEPRINTS.find((bp) => bp.key === key).deviceExternalId(gladys);
 
-// Let the async interval callback run to completion.
-const flush = () => new Promise((resolve) => setImmediate(resolve));
-
-test('the motion sensor fires one motion_detected event per detection, none on the clear', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+async function pollBitcoin(t, change) {
   const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'one detection, one event');
-    assert.equal(gladys.fake.sceneEvents[0].key, MOTION_DETECTED_TRIGGER);
-    assert.equal(gladys.fake.states.at(-1).state, 1, 'the state is still published');
+  const pollDevice = createPoller();
+  const [btc] = buildDiscoveredDevices(gladys, config);
+  const poll = async (value) => {
+    globalThis.fetch.mock.mockImplementation(async () => ({
+      ok: true,
+      json: async () => ({ bitcoin: { eur: 50000, eur_24h_change: value }, ethereum: {} }),
+    }));
+    // Each call must reach the API: drop the 30 s cache between polls.
+    (await import('../src/coingecko.js')).clearPriceCache();
+    t.mock.timers.tick(300_000);
+    await pollDevice(gladys, btc, config);
+  };
+  return { gladys, poll, btc, change };
+}
 
-    t.mock.timers.tick(10_000);
-    await flush();
-    assert.equal(gladys.fake.states.at(-1).state, 0, 'the detection is cleared');
-    assert.equal(gladys.fake.sceneEvents.length, 1, 'the clear fires no event');
-  } finally {
-    stopPush();
+test('price_alert fires once per crossing, never on first sight, with declared data', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  mockCoinGecko(t, {});
+  const { gladys, poll, btc } = await pollBitcoin(t);
+
+  await poll(15); // first sight, already past the threshold: recorded only
+  assert.equal(gladys.fake.sceneEvents.length, 0);
+  await poll(3); // back under the threshold
+  await poll(12); // crossing up
+  assert.equal(gladys.fake.sceneEvents.length, 1);
+  await poll(14); // still up: no new event
+  assert.equal(gladys.fake.sceneEvents.length, 1);
+  await poll(-11); // crossing down
+  assert.equal(gladys.fake.sceneEvents.length, 2);
+
+  const event = gladys.fake.sceneEvents[0];
+  assert.equal(event.key, PRICE_ALERT_TRIGGER);
+  const trigger = declaration('scene_triggers', PRICE_ALERT_TRIGGER);
+  const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
+  for (const [key, value] of Object.entries(event.data)) {
+    assert.ok(declared.includes(key), `data.${key} is not declared, the core would drop it`);
+    assert.ok(value === null || typeof value !== 'object');
   }
+  assert.equal(event.data.device, btc.external_id);
+  assert.equal(event.data.direction, 'up');
+  assert.equal(gladys.fake.sceneEvents[1].data.direction, 'down');
 });
 
-test('motion_detected data only carries keys the trigger declares', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+test('a zero threshold turns the alert off', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  mockCoinGecko(t, {});
   const gladys = createFakeGladys();
-  const stopPush = motionSensor.startPush(gladys, config);
-  try {
-    t.mock.timers.tick(60_000);
-    await flush();
-  } finally {
-    stopPush();
+  const off = normalizeConfig({ alert_threshold: 0 });
+  const pollDevice = createPoller();
+  const [btc] = buildDiscoveredDevices(gladys, off);
+  for (const value of [1, 50, 1, 50]) {
+    globalThis.fetch.mock.mockImplementation(async () => ({
+      ok: true,
+      json: async () => ({ bitcoin: { eur: 1, eur_24h_change: value } }),
+    }));
+    (await import('../src/coingecko.js')).clearPriceCache();
+    t.mock.timers.tick(300_000);
+    await pollDevice(gladys, btc, off);
   }
-  const [{ data }] = gladys.fake.sceneEvents;
-  const trigger = declarationOf('scene_triggers', MOTION_DETECTED_TRIGGER);
-  // The core keeps the `fields` keys (filters) and the `variables` keys
-  // (exposed to the scene): any other key would be silently dropped.
-  const declared = [...keysOf(trigger.fields), ...keysOf(trigger.variables)];
-  for (const [key, value] of Object.entries(data)) {
-    assert.ok(declared.includes(key), `data.${key} is not declared, the core would drop it`);
-    assert.ok(value === null || typeof value !== 'object', `data.${key} must be a primitive`);
-  }
-  // A `"source": "devices"` filter stores a device external_id.
-  assert.equal(data.device, deviceIdOf(gladys, 'motion-sensor'));
-  const targets = trigger.fields.find((field) => field.key === 'target').options;
-  assert.ok(
-    targets.some((option) => option.value === data.target),
-    `data.target "${data.target}" must be one of the filter options`,
+  assert.equal(gladys.fake.sceneEvents.length, 0);
+});
+
+test('get_price returns the declared outputs for the chosen coin', async (t) => {
+  mockCoinGecko(t, { bitcoin: { eur: 50000, eur_24h_change: 1.5 }, ethereum: { eur: 1 } });
+  const gladys = createFakeGladys();
+  const [btc] = buildDiscoveredDevices(gladys, config);
+  const outputs = await SCENE_ACTIONS.get_price(gladys, {
+    fields: { coin: btc.external_id },
+    config,
+  });
+  assert.deepEqual(outputs, { price: 50000, change_24h: 1.5, currency: 'eur' });
+  const declared = keysOf(declaration('scene_actions', 'get_price').outputs);
+  assert.deepEqual(Object.keys(outputs).sort(), [...declared].sort());
+});
+
+test('get_price fails on a device that is not a tracked coin', async (t) => {
+  mockCoinGecko(t, {});
+  await assert.rejects(
+    SCENE_ACTIONS.get_price(createFakeGladys(), { fields: { coin: 'nope' }, config }),
+    /Unknown coin device/,
   );
 });
 
-test('identify_device signals the chosen device and returns the declared outputs', async () => {
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'light') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: true });
-  const declared = keysOf(declarationOf('scene_actions', 'identify_device').outputs);
-  for (const key of Object.keys(outputs)) {
-    assert.ok(declared.includes(key), `output "${key}" is not declared, the core would drop it`);
-  }
-});
-
-test('identify_device reports a device that cannot signal itself through its output', async () => {
-  // Not a failure: a scene action is never a condition, the scene author
-  // gates the following actions on the output instead.
-  const gladys = createFakeGladys();
-  const outputs = await SCENE_ACTIONS.identify_device(gladys, {
-    fields: { device: deviceIdOf(gladys, 'weather-station') },
-    config,
-  });
-  assert.deepEqual(outputs, { signalled: false });
+test('refresh_prices reports how many coins were updated', async (t) => {
+  mockCoinGecko(t, { bitcoin: { eur: 1 }, ethereum: { eur: 2 } });
+  const outputs = await SCENE_ACTIONS.refresh_prices(createFakeGladys(), { config });
+  assert.deepEqual(outputs, { updated: 2 });
+  assert.deepEqual(
+    Object.keys(outputs),
+    keysOf(declaration('scene_actions', 'refresh_prices').outputs),
+  );
 });

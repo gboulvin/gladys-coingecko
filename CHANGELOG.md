@@ -12,6 +12,18 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the CoinGecko integration, created from the Gladys JavaScript template.
+- CoinGecko integration: one device per tracked coin (CoinGecko API id) with its price and its 24 h change, in EUR, USD or GBP, refreshed at a configurable interval (cloud).
+- `price_alert` scene trigger, fired once when a coin crosses the configured 24 h threshold (filters: coin, direction).
+- `get_price` and `refresh_prices` scene actions, `crypto_prices` dashboard widget, and a "Test CoinGecko" button in the configuration.
+- Optional CoinGecko demo API key (secret).
+- Descriptions and texts in English, French, German and Spanish.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1, unchanged).
+
+### Removed
+
+- The template demo devices (weather station, plug, light, switch, motion sensor, camera) and the Open-Meteo example.
 
 [Unreleased]: https://github.com/gboulvin/gladys-coingecko/commits/main

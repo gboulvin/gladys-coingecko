@@ -3,79 +3,161 @@
   "type": "device",
   "name": "CoinGecko",
   "description": {
-    "en": "Cours des cryptomonnaies",
-    "fr": "Intégration CoinGecko pour Gladys Assistant.",
-    "de": "CoinGecko-Integration für Gladys Assistant.",
-    "es": "Integración de CoinGecko para Gladys Assistant."
+    "en": "Cryptocurrency prices from CoinGecko, with price alerts",
+    "fr": "Cours des cryptomonnaies CoinGecko, avec alertes de prix",
+    "de": "Kryptowährungskurse von CoinGecko, mit Preisalarmen",
+    "es": "Precios de criptomonedas de CoinGecko, con alertas de precio"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-coingecko:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-coingecko/main/cover.png",
   "categories": ["services"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Each coin you list becomes a device with its price and its 24 h change. The free CoinGecko API needs no account.",
+        "fr": "Chaque crypto listée devient un appareil avec son cours et sa variation sur 24 h. L'API gratuite de CoinGecko ne demande aucun compte.",
+        "de": "Jeder genannte Coin wird zu einem Gerät mit Kurs und 24-h-Änderung. Die kostenlose CoinGecko-API braucht kein Konto.",
+        "es": "Cada cripto de la lista se convierte en un dispositivo con su precio y su variación en 24 h. La API gratuita de CoinGecko no requiere cuenta."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.coingecko.com/",
+          "label": {
+            "en": "CoinGecko (find the coin ids)",
+            "fr": "CoinGecko (trouver les identifiants)",
+            "de": "CoinGecko (Coin-IDs finden)",
+            "es": "CoinGecko (buscar los identificadores)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "coins",
+      "type": "string",
+      "label": {
+        "en": "Coins to track",
+        "fr": "Cryptos à suivre",
+        "de": "Zu beobachtende Coins",
+        "es": "Criptos a seguir"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "CoinGecko API ids separated by commas (20 at most), e.g. bitcoin, ethereum, bitcoin-cash.",
+        "fr": "Identifiants d'API CoinGecko séparés par des virgules (20 au plus), ex. bitcoin, ethereum, bitcoin-cash.",
+        "de": "CoinGecko-API-IDs, durch Kommas getrennt (maximal 20), z. B. bitcoin, ethereum, bitcoin-cash.",
+        "es": "Identificadores de la API de CoinGecko separados por comas (máximo 20), p. ej. bitcoin, ethereum, bitcoin-cash."
+      },
+      "placeholder": {
+        "en": "e.g. bitcoin, ethereum",
+        "fr": "ex. bitcoin, ethereum",
+        "de": "z. B. bitcoin, ethereum",
+        "es": "p. ej. bitcoin, ethereum"
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": "bitcoin,ethereum"
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
+      "key": "currency",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Currency",
+        "fr": "Devise",
+        "de": "Währung",
+        "es": "Moneda"
+      },
       "required": false,
-      "default": "celsius",
+      "default": "eur",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "eur",
+          "label": {
+            "en": "Euro (€)",
+            "fr": "Euro (€)",
+            "de": "Euro (€)",
+            "es": "Euro (€)"
+          }
+        },
+        {
+          "value": "usd",
+          "label": {
+            "en": "US dollar ($)",
+            "fr": "Dollar américain ($)",
+            "de": "US-Dollar ($)",
+            "es": "Dólar estadounidense ($)"
+          }
+        },
+        {
+          "value": "gbp",
+          "label": {
+            "en": "Pound sterling (£)",
+            "fr": "Livre sterling (£)",
+            "de": "Pfund Sterling (£)",
+            "es": "Libra esterlina (£)"
+          }
+        }
       ]
+    },
+    {
+      "key": "alert_threshold",
+      "type": "number",
+      "label": {
+        "en": "Alert threshold (%)",
+        "fr": "Seuil d'alerte (%)",
+        "de": "Alarmschwelle (%)",
+        "es": "Umbral de alerta (%)"
+      },
+      "description": {
+        "en": "The “Price alert” scene trigger fires when a coin moves by this percentage over 24 h. 0 turns it off.",
+        "fr": "Le déclencheur de scène « Alerte de prix » part quand une crypto varie de ce pourcentage sur 24 h. 0 le désactive.",
+        "de": "Der Szenen-Auslöser „Preisalarm“ startet, wenn sich ein Coin in 24 h um diesen Prozentsatz ändert. 0 schaltet ihn aus.",
+        "es": "El activador de escena «Alerta de precio» se dispara cuando una cripto varía este porcentaje en 24 h. 0 lo desactiva."
+      },
+      "required": false,
+      "default": 10,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "CoinGecko demo API key (optional)",
+        "fr": "Clé d'API démo CoinGecko (facultatif)",
+        "de": "CoinGecko-Demo-API-Schlüssel (optional)",
+        "es": "Clave de API demo de CoinGecko (opcional)"
+      },
+      "description": {
+        "en": "A free demo key raises the rate limit. Leave empty to use the public API.",
+        "fr": "Une clé démo gratuite relève la limite de requêtes. Laissez vide pour l'API publique.",
+        "de": "Ein kostenloser Demo-Schlüssel erhöht das Anfragelimit. Leer lassen für die öffentliche API.",
+        "es": "Una clave demo gratuita aumenta el límite de peticiones. Déjela vacía para usar la API pública."
+      },
+      "required": false
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often prices are read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des cours, en secondes (une minute minimum).",
+        "de": "Wie oft die Kurse gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de los precios, en segundos (mínimo un minuto)."
       },
       "required": false,
       "default": 300,
@@ -85,95 +167,247 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_api",
+      "label": {
+        "en": "Test CoinGecko",
+        "fr": "Tester CoinGecko",
+        "de": "CoinGecko testen",
+        "es": "Probar CoinGecko"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "price_alert",
+      "label": {
+        "en": "Price alert",
+        "fr": "Alerte de prix",
+        "de": "Preisalarm",
+        "es": "Alerta de precio"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A coin moved past the alert threshold over 24 h.",
+        "fr": "Une crypto a dépassé le seuil d'alerte sur 24 h.",
+        "de": "Ein Coin hat die Alarmschwelle in 24 h überschritten.",
+        "es": "Una cripto superó el umbral de alerta en 24 h."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Coin",
+            "fr": "Crypto",
+            "de": "Coin",
+            "es": "Cripto"
+          }
         },
         {
-          "key": "target",
+          "key": "direction",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Direction",
+            "fr": "Sens",
+            "de": "Richtung",
+            "es": "Dirección"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "up",
+              "label": {
+                "en": "Up",
+                "fr": "Hausse",
+                "de": "Anstieg",
+                "es": "Subida"
+              }
+            },
+            {
+              "value": "down",
+              "label": {
+                "en": "Down",
+                "fr": "Baisse",
+                "de": "Rückgang",
+                "es": "Bajada"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Coin name",
+            "fr": "Nom de la crypto",
+            "de": "Name des Coins",
+            "es": "Nombre de la cripto"
+          }
+        },
+        {
+          "key": "coin",
+          "type": "string",
+          "label": {
+            "en": "CoinGecko id",
+            "fr": "Identifiant CoinGecko",
+            "de": "CoinGecko-ID",
+            "es": "Identificador CoinGecko"
+          }
+        },
+        {
+          "key": "direction",
+          "type": "string",
+          "label": {
+            "en": "Direction (up/down)",
+            "fr": "Sens (up/down)",
+            "de": "Richtung (up/down)",
+            "es": "Dirección (up/down)"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price",
+            "fr": "Cours",
+            "de": "Kurs",
+            "es": "Precio"
+          }
+        },
+        {
+          "key": "change_24h",
+          "type": "number",
+          "label": {
+            "en": "Change over 24 h (%)",
+            "fr": "Variation sur 24 h (%)",
+            "de": "Änderung in 24 h (%)",
+            "es": "Variación en 24 h (%)"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency",
+            "fr": "Devise",
+            "de": "Währung",
+            "es": "Moneda"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "get_price",
+      "label": {
+        "en": "Get a coin price",
+        "fr": "Lire le cours d'une crypto",
+        "de": "Kurs eines Coins lesen",
+        "es": "Leer el precio de una cripto"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Reads the current price and 24 h change of a coin.",
+        "fr": "Lit le cours actuel et la variation sur 24 h d'une crypto.",
+        "de": "Liest den aktuellen Kurs und die 24-h-Änderung eines Coins.",
+        "es": "Lee el precio actual y la variación en 24 h de una cripto."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "coin",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Coin",
+            "fr": "Crypto",
+            "de": "Coin",
+            "es": "Cripto"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "Price",
+            "fr": "Cours",
+            "de": "Kurs",
+            "es": "Precio"
+          }
+        },
+        {
+          "key": "change_24h",
+          "type": "number",
+          "label": {
+            "en": "Change over 24 h (%)",
+            "fr": "Variation sur 24 h (%)",
+            "de": "Änderung in 24 h (%)",
+            "es": "Variación en 24 h (%)"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency",
+            "fr": "Devise",
+            "de": "Währung",
+            "es": "Moneda"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_prices",
+      "label": {
+        "en": "Refresh all prices",
+        "fr": "Actualiser tous les cours",
+        "de": "Alle Kurse aktualisieren",
+        "es": "Actualizar todos los precios"
+      },
+      "description": {
+        "en": "Reads the prices of every tracked coin right now.",
+        "fr": "Lit tout de suite les cours de toutes les cryptos suivies.",
+        "de": "Liest sofort die Kurse aller beobachteten Coins.",
+        "es": "Lee ahora los precios de todas las criptos seguidas."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "updated",
+          "type": "number",
+          "label": {
+            "en": "Coins updated",
+            "fr": "Cryptos mises à jour",
+            "de": "Aktualisierte Coins",
+            "es": "Criptos actualizadas"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "crypto_prices",
+      "label": {
+        "en": "Crypto prices",
+        "fr": "Cours des cryptos",
+        "de": "Kryptokurse",
+        "es": "Precios de criptos"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Live prices of the tracked coins, with a refresh button.",
+        "fr": "Cours en direct des cryptos suivies, avec un bouton d'actualisation.",
+        "de": "Live-Kurse der beobachteten Coins, mit Aktualisieren-Knopf.",
+        "es": "Precios en vivo de las criptos seguidas, con botón de actualizar."
+      },
+      "icon": "trending-up",
+      "action_timeout_seconds": 30
     }
   ]
 }
