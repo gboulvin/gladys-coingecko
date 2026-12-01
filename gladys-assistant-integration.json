@@ -8,8 +8,8 @@
     "de": "Kryptowährungskurse von CoinGecko, mit Preisalarmen",
     "es": "Precios de criptomonedas de CoinGecko, con alertas de precio"
   },
-  "version": "1.1.1",
-  "docker_image": "ghcr.io/gboulvin/gladys-coingecko:1.1.1",
+  "version": "1.2.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-coingecko:1.2.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-coingecko/main/cover.png",
   "categories": ["services"],
