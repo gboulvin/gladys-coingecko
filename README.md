@@ -1,8 +1,8 @@
 # CoinGecko
 
-Cours des cryptomonnaies
+Cryptocurrency prices from [CoinGecko](https://www.coingecko.com/) in Gladys Assistant, with price alerts (cloud).
 
-_Intégration CoinGecko pour Gladys Assistant._
+_Cours des cryptomonnaies CoinGecko dans Gladys Assistant._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 

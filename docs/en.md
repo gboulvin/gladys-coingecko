@@ -1,6 +1,6 @@
 # CoinGecko
 
-Cours des cryptomonnaies
+Cryptocurrency prices from CoinGecko, with price alerts.
 
 ## Installation
 
@@ -10,11 +10,26 @@ Cours des cryptomonnaies
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Open the **Configuration** tab:
+
+- **Coins to track**: CoinGecko API ids separated by commas (20 at most), e.g. `bitcoin, ethereum, bitcoin-cash`. The id is in the URL of the coin page on coingecko.com.
+- **Currency**: Euro, US dollar or pound sterling.
+- **Alert threshold (%)**: Percentage of move over 24 h that fires the _Price alert_ trigger. `0` turns it off.
+- **CoinGecko demo API key**: Optional. A free demo key raises the rate limit; leave empty to use the public API.
+- **Refresh interval (s)**: How often prices are read (one minute minimum).
+
+The **Test CoinGecko** button checks the connection and names the coin ids CoinGecko does not know.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Each coin becomes a device with two features: its **price** and its **change over 24 h** (%). Add them to your dashboards and use them in your scenes. The integration needs Internet access (cloud only) and works in every country.
+
+## Scenes and dashboards
+
+- **Trigger — Price alert**: fires once when a coin crosses the alert threshold over 24 h (filter by coin and by direction, up or down). Variables: name, coin id, direction, price, change over 24 h, currency.
+- **Action — Get a coin price**: reads a coin now. Outputs: price, change over 24 h, currency.
+- **Action — Refresh all prices**: reads every coin now. Output: number of coins updated.
+- **Widget — Crypto prices**: live price tiles (6 coins at most), the currency, and a refresh button.
 
 ## Help
 
