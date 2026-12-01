@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
 ### Added
 
 - CoinGecko integration: one device per tracked coin (CoinGecko API id) with its price and its 24 h change, in EUR, USD or GBP, refreshed at a configurable interval (cloud).
@@ -26,4 +28,5 @@ the notes of the version's GitHub Release.
 
 - The template demo devices (weather station, plug, light, switch, motion sensor, camera) and the Open-Meteo example.
 
-[Unreleased]: https://github.com/gboulvin/gladys-coingecko/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-coingecko/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-coingecko/releases/tag/v1.1.0
